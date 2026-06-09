@@ -3,7 +3,7 @@ import path from 'path';
 
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const REPO = 'imranelmokhtari322-dev/http-localhost-3004-';
-const BASE = '/Users/macbookpro/Downloads/swivtv';
+const BASE = '/Users/macbookpro/Downloads/swivtv green and white';
 
 const IGNORE = ['node_modules', '.git', 'dist', '.DS_Store', 'push.mjs'];
 const IGNORE_EXT = ['.woff', '.woff2', '.ttf', '.eot'];
@@ -65,10 +65,16 @@ async function main() {
   for (const file of files) {
     const content = fs.readFileSync(path.join(BASE, file)).toString('base64');
     try {
+      let sha;
+      try {
+        const existing = await api(`/repos/${REPO}/contents/${file}`);
+        sha = existing.sha;
+      } catch {}
       await api(`/repos/${REPO}/contents/${file}`, 'PUT', {
-        message: `Add ${file}`,
+        message: `Update ${file}`,
         content,
         branch: 'main',
+        ...(sha ? { sha } : {}),
       });
       console.log(`  ✓ ${file}`);
     } catch (e) {
